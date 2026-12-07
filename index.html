@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Maa's Window to the Sukhoi</title>
+<style>
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:Georgia,"Times New Roman",serif; line-height:1.65; background:#2a1c14; color:#fbeedd;
+         transition:background 1.4s ease,color 1.4s ease; overflow-x:hidden; }
+  .progress { position:fixed; top:0; left:0; height:4px; width:0; background:#ffb347; z-index:20; }
+
+  .chapter { min-height:100vh; display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center; padding:4rem 7vw; }
+  .inner { max-width:30rem; }
+  .tag { font:600 .8rem/1 system-ui,sans-serif; letter-spacing:.2em; text-transform:uppercase; opacity:.65; margin:0 0 .8rem; }
+  h1,h2 { line-height:1.08; margin:0 0 1rem; }
+  h1 { font-size:clamp(2.4rem,7vw,4.6rem); } h2 { font-size:clamp(1.9rem,4.6vw,3rem); }
+  p { margin:0 0 1rem; font-size:1.12rem; }
+  .hint { font:.85rem system-ui,sans-serif; opacity:.6; margin-top:2rem; }
+
+  .inner > *, .scene { opacity:0; transform:translateY(20px); transition:opacity .9s ease,transform .9s ease; }
+  .chapter.active .inner > *, .chapter.active .scene { opacity:1; transform:none; }
+  .chapter.active .inner > :nth-child(2){transition-delay:.15s}
+  .chapter.active .inner > :nth-child(3){transition-delay:.3s}
+  .chapter.active .inner > :nth-child(4){transition-delay:.45s}
+
+  .scene { position:relative; height:300px; border-radius:16px; overflow:hidden; border:1px solid rgba(255,255,255,.14);
+           background:rgba(0,0,0,.18); transition-delay:.2s; }
+
+  /* shared jet */
+  .j { position:absolute; width:130px; filter:drop-shadow(0 5px 6px rgba(0,0,0,.4)); }
+  .j svg { width:100%; display:block; }
+  .j::before { content:""; position:absolute; right:90%; top:46%; height:5px; width:260px; border-radius:5px; filter:blur(2px);
+               background:linear-gradient(270deg,rgba(255,255,255,.9),transparent); }
+  .j::after  { content:""; position:absolute; right:90%; top:40%; width:22px; height:14px; border-radius:50%;
+               background:radial-gradient(circle,#ffe0a0,#ff7a1a 60%,transparent 70%); animation:flick .12s infinite alternate; }
+  @keyframes flick { from{opacity:.55;transform:scaleX(.8)} to{opacity:1;transform:scaleX(1.3)} }
+
+  /* 1 HOME */
+  .s1 { background:linear-gradient(#3b2418,#1a0f0a); }
+  .s1 .ground { position:absolute; left:0; right:0; bottom:0; height:44px; background:#120a06; }
+  .house { position:absolute; left:10%; bottom:44px; width:120px; height:90px; background:#4a3123; }
+  .house::before { content:""; position:absolute; left:-12px; top:-44px; border-style:solid; border-color:transparent transparent #2d1c12; border-width:0 72px 44px; }
+  .win { position:absolute; left:42px; top:28px; width:36px; height:36px; background:#ffc86b; box-shadow:0 0 50px 18px rgba(255,190,100,.55); animation:glow 3s ease-in-out infinite alternate; }
+  @keyframes glow { to{ box-shadow:0 0 30px 8px rgba(255,190,100,.35); } }
+  .kid { position:absolute; bottom:44px; left:40%; width:16px; height:38px; background:#d8c7b0; border-radius:6px 6px 2px 2px; }
+  .kid::before { content:""; position:absolute; left:2px; top:-14px; width:12px; height:12px; border-radius:50%; background:#d8c7b0; }
+  .kid::after { content:""; position:absolute; left:-9px; top:8px; width:10px; height:26px; background:#8a6a4f; border-radius:3px; }
+  .chapter.active .kid { animation:walk 7s ease-in forwards 1s; }
+  @keyframes walk { to{ left:96%; opacity:.2; } }
+
+  /* 2 PHONE */
+  .phone { position:absolute; left:50%; top:50%; width:210px; height:270px; transform:translate(-50%,-50%); border:3px solid #cfd8e3;
+           border-radius:24px; background:#101826; padding:16px 10px; display:flex; flex-direction:column; gap:8px; overflow:hidden; }
+  .b { max-width:82%; padding:7px 11px; border-radius:14px; font:.78rem/1.35 system-ui,sans-serif; opacity:0; transform:scale(.8); }
+  .b.him { align-self:flex-end; background:#2f7dd1; color:#fff; border-bottom-right-radius:4px; }
+  .b.maa { align-self:flex-start; background:#e9eef5; color:#1a2430; border-bottom-left-radius:4px; }
+  .chapter.active .b { animation:pop .5s ease forwards; }
+  .chapter.active .b:nth-child(1){animation-delay:.8s} .chapter.active .b:nth-child(2){animation-delay:2s}
+  .chapter.active .b:nth-child(3){animation-delay:3.2s} .chapter.active .b:nth-child(4){animation-delay:4.4s}
+  @keyframes pop { to{opacity:1;transform:none} }
+
+  /* 3 JETS */
+  .s3 { background:linear-gradient(#6fb2e8,#d9ecfa 75%); }
+  .s3 .j { top:22%; left:-45%; }
+  .chapter.active .s3 .j { animation:pass 4.5s linear infinite; }
+  @keyframes pass { to{ left:120%; } }
+  .watch { position:absolute; left:14%; bottom:0; width:18px; height:44px; background:#233044; border-radius:8px 8px 0 0; }
+  .watch::before { content:""; position:absolute; left:3px; top:-15px; width:12px; height:12px; border-radius:50%; background:#233044; }
+
+  /* 4 SELECTED */
+  .s4 { display:grid; place-items:center; background:radial-gradient(circle,#1f3a5c,#0b1626); }
+  .stamp { font:800 1.8rem/1.2 system-ui,sans-serif; letter-spacing:.12em; color:#ff4d4d; border:5px solid #ff4d4d; padding:.5rem 1.2rem;
+           border-radius:8px; text-align:center; transform:rotate(-8deg) scale(3); opacity:0; }
+  .stamp small { display:block; font-size:.8rem; letter-spacing:.3em; }
+  .chapter.active .stamp { animation:stamp .5s cubic-bezier(.2,.9,.3,1.2) forwards 1.2s; }
+  @keyframes stamp { to{ transform:rotate(-8deg) scale(1); opacity:1; } }
+
+  /* 5 RAGDA */
+  .s5 { padding:1.6rem; display:flex; flex-direction:column; justify-content:center; gap:1.1rem; background:#17201a; }
+  .bar label { font:.78rem system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; opacity:.8; display:block; margin-bottom:.35rem; }
+  .bar span { display:block; height:12px; border-radius:6px; background:rgba(255,255,255,.1); overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#7bd88f,#e8f06a); border-radius:6px; transition:width 2.6s cubic-bezier(.2,.8,.2,1); }
+  .chapter.active .bar i { width:var(--w); }
+  .bar:nth-child(2) i{transition-delay:.3s} .bar:nth-child(3) i{transition-delay:.6s} .bar:nth-child(4) i{transition-delay:.9s}
+
+  /* 6 SWORD */
+  .s6 { display:grid; place-items:center; background:radial-gradient(circle at 50% 60%,#4b3a12,#16110a 70%); }
+  .sword { width:260px; transform:rotate(-35deg) translateY(120px); opacity:0; }
+  .chapter.active .sword { animation:rise 1.6s ease forwards .6s; }
+  @keyframes rise { to{ transform:rotate(-35deg) translateY(0); opacity:1; } }
+  .shine { fill:url(#sh); animation:sweep 2.8s ease-in-out infinite 2.4s; }
+  @keyframes sweep { from{ transform:translateX(-120px); } to{ transform:translateX(320px); } }
+  .sparks { position:absolute; inset:0; background:radial-gradient(circle at 30% 30%,#fff8 0 2px,transparent 3px),radial-gradient(circle at 70% 25%,#fff8 0 2px,transparent 3px),radial-gradient(circle at 60% 70%,#fff8 0 2px,transparent 3px); animation:tw 1.6s infinite alternate; }
+  @keyframes tw { from{opacity:.2} to{opacity:1} }
+
+  /* 7 SUKHOI */
+  .s7 { background:linear-gradient(#0a1230,#e8a35c 95%); }
+  .s7 .j { width:170px; left:4%; bottom:20px; }
+  .chapter.active .s7 .j { animation:climb 5s cubic-bezier(.5,0,.8,.6) infinite 1.2s; }
+  @keyframes climb { 0%{transform:translate(0,0) rotate(0)} 100%{transform:translate(220px,-190px) rotate(-18deg)} }
+  .runway { position:absolute; left:0; right:0; bottom:0; height:16px; background:#222; }
+  .runway::after { content:""; position:absolute; left:0; right:0; top:7px; height:2px; background:repeating-linear-gradient(90deg,#fff 0 24px,transparent 24px 48px); }
+  .final { font:600 .75rem system-ui,sans-serif; letter-spacing:.25em; text-transform:uppercase; position:absolute; top:14px; left:16px; opacity:.85; }
+
+  @media (max-width:760px){ .chapter{grid-template-columns:1fr; gap:1.5rem; padding:3rem 6vw;} .scene{height:260px;} .s7 .j{width:130px} @keyframes climb { 100%{transform:translate(120px,-150px) rotate(-18deg)} } }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *{transition:none!important; animation:none!important}
+    .inner>*,.scene,.b{opacity:1;transform:none} .stamp{opacity:1;transform:rotate(-8deg)} .bar i{width:var(--w)} .sword{opacity:1;transform:rotate(-35deg)} }
+</style>
+</head>
+<body>
+<div class="progress" id="bar"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="jet" viewBox="0 0 200 80">
+    <path fill="#c9d3de" d="M196 40 L150 34 L112 30 L70 6 L52 6 L78 33 L30 33 L14 18 L4 18 L16 40 L4 62 L14 62 L30 47 L78 47 L52 74 L70 74 L112 50 L150 46 Z"/>
+    <path fill="#8fa0b3" d="M150 34 L196 40 L150 46 Z"/><ellipse cx="140" cy="40" rx="18" ry="5" fill="#2a4a6b"/>
+  </symbol>
+</svg>
+
+<!-- 0 · TITLE -->
+<section class="chapter active" data-bg="#2a1c14" data-ink="#fbeedd">
+  <div class="inner">
+    <p class="tag">A true-to-heart story</p>
+    <h1>From Maa's window to the Sukhoi.</h1>
+    <p>A boy. A dream the size of the sky.</p>
+    <p class="hint">Scroll slowly ↓</p>
+  </div>
+  <div class="scene s1"><div class="ground"></div><div class="house"><i class="win"></i></div></div>
+</section>
+
+<!-- 1 · LEAVING HOME -->
+<section class="chapter" data-bg="#3a2418" data-ink="#fbeedd">
+  <div class="inner">
+    <p class="tag">Chapter 1 · Leaving home</p>
+    <h2>The warmth he left behind.</h2>
+    <p>One bag, one trunk, and a mother's hand slowly letting go. He was just a kid when he left the warmth of home for an army boarding school.</p>
+    <p>Nobody woke him up now. Nobody packed his lunch. Every shirt, every bed, every lesson became his own work.</p>
+  </div>
+  <div class="scene s1"><div class="ground"></div><div class="house"><i class="win"></i></div><div class="kid"></div></div>
+</section>
+
+<!-- 2 · PHONE CALL -->
+<section class="chapter" data-bg="#1d2b3f" data-ink="#eaf1fa">
+  <div class="inner">
+    <p class="tag">Chapter 2 · The phone call</p>
+    <h2>Five minutes with Maa.</h2>
+    <p>Every evening, a short call. He never told her how hard it was. She never told him how quiet the house had become.</p>
+  </div>
+  <div class="scene"><div class="phone">
+    <div class="b him">Maa, I'm fine. Really.</div>
+    <div class="b maa">Beta, khana khaya?</div>
+    <div class="b him">Haan Maa. Don't worry.</div>
+    <div class="b maa">Padhai karna. Proud of you ❤️</div>
+  </div></div>
+</section>
+
+<!-- 3 · JETS -->
+<section class="chapter" data-bg="#2d6fa8" data-ink="#ffffff">
+  <div class="inner">
+    <p class="tag">Chapter 3 · The roar</p>
+    <h2>Then the sky spoke.</h2>
+    <p>One morning, fighter jets tore across the sky above the school. The ground shook. He stood frozen, head tilted back.</p>
+    <p>Around him: officers in crisp uniform, teachers who carried themselves like soldiers. He didn't just see a career. He saw who he wanted to become.</p>
+  </div>
+  <div class="scene s3"><div class="j"><svg viewBox="0 0 200 80"><use href="#jet"/></svg></div><div class="watch"></div></div>
+</section>
+
+<!-- 4 · NDA EXAM -->
+<section class="chapter" data-bg="#0f2744" data-ink="#eaf1fa">
+  <div class="inner">
+    <p class="tag">Chapter 4 · The first target</p>
+    <h2>National Defence Academy, Khadakwasla.</h2>
+    <p>He decided: NDA. Late nights, old papers, mock tests, a lamp that stayed on long after the dorm went quiet.</p>
+    <p>And then the result came. He cleared the exam.</p>
+  </div>
+  <div class="scene s4"><div class="stamp">SELECTED<small>NDA · KHADAKWASLA</small></div></div>
+</section>
+
+<!-- 5 · RAGDA -->
+<section class="chapter" data-bg="#16251b" data-ink="#e9f5ea">
+  <div class="inner">
+    <p class="tag">Chapter 5 · The ragda</p>
+    <h2>The academy tests everything.</h2>
+    <p>Pre-dawn runs. Endless push-ups. Seniors who showed no mercy. The famous <em>ragda</em> that breaks you down to rebuild you.</p>
+    <p>He did not quit. Each day he got up one more time than he fell.</p>
+  </div>
+  <div class="scene s5">
+    <div class="bar" style="--w:92%"><label>Perseverance</label><span><i></i></span></div>
+    <div class="bar" style="--w:85%"><label>Early morning runs</label><span><i></i></span></div>
+    <div class="bar" style="--w:78%"><label>Sweat &amp; sleepless nights</label><span><i></i></span></div>
+    <div class="bar" style="--w:100%"><label>Never giving up</label><span><i></i></span></div>
+  </div>
+</section>
+
+<!-- 6 · AFA + SWORD OF HONOUR -->
+<section class="chapter" data-bg="#2b2209" data-ink="#fff4d6">
+  <div class="inner">
+    <p class="tag">Chapter 6 · Air Force Academy</p>
+    <h2>The Sword of Honour.</h2>
+    <p>From NDA he moved on to the Air Force Academy. He cleared every test and stood first among his course.</p>
+    <p>At the passing-out parade, the Sword of Honour was placed in his hands by Defence Minister Rajnath Singh. Somewhere in the crowd, a mother cried without hiding it.</p>
+  </div>
+  <div class="scene s6"><div class="sparks"></div>
+    <svg class="sword" viewBox="0 0 260 40">
+      <defs><linearGradient id="sh"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="70,16 255,20 70,24" fill="#dfe6ee"/><rect x="62" y="6" width="8" height="28" rx="3" fill="#d4a62a"/>
+      <rect x="20" y="17" width="44" height="6" rx="3" fill="#8a5a1d"/><circle cx="16" cy="20" r="7" fill="#d4a62a"/>
+      <polygon class="shine" points="70,16 255,20 70,24"/>
+    </svg>
+  </div>
+</section>
+
+<!-- 7 · SUKHOI -->
+<section class="chapter" data-bg="#0a1230" data-ink="#f3f6ff">
+  <div class="inner">
+    <p class="tag">Chapter 7 · Cleared for takeoff</p>
+    <h2>He flies the Sukhoi-30 MKI.</h2>
+    <p>The same sky that once made him stop and stare is now his office. The roar he heard as a boy now comes from the engines behind him.</p>
+    <p>For every kid standing in a school ground looking up: <strong>it is possible.</strong></p>
+  </div>
+  <div class="scene s7"><span class="final">Su-30 MKI</span><div class="j"><svg viewBox="0 0 200 80"><use href="#jet"/></svg></div><div class="runway"></div></div>
+</section>
+
+<script>
+  var chapters=[].slice.call(document.querySelectorAll('.chapter')), bar=document.getElementById('bar');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;
+    chapters.forEach(function(c){c.classList.remove('active')});
+    e.target.classList.add('active');
+    document.body.style.background=e.target.dataset.bg; document.body.style.color=e.target.dataset.ink;
+  })},{threshold:.5});
+  chapters.forEach(function(c){io.observe(c)});
+  addEventListener('scroll',function(){
+    var m=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(m>0?scrollY/m*100:0)+'%';
+  },{passive:true});
+</script>
+</body>
+</html>
